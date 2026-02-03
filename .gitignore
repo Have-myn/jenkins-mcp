@@ -1,0 +1,6 @@
+node_modules/
+dist/
+jenkins_home/
+.env
+.DS_Store
+*.log

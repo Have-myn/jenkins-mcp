@@ -1,0 +1,37 @@
+services:
+  jenkins-mcp:
+    image: jenkins-mcp:v1.1
+    container_name: jenkins-mcp
+    restart: unless-stopped  # 在容器崩溃时自动重启，除非手动停止
+    environment:
+      - JENKINS_MCP_PLUGIN_DIR=/plugins
+      - JENKINS_URL=${JENKINS_URL}
+      - JENKINS_USERNAME=${JENKINS_USERNAME}  # 从环境变量获取用户名
+      - JENKINS_API_TOKEN=${JENKINS_API_TOKEN}  # 从环境变量获取 API Token
+      - JMCP_UI_AUTH_ENABLED=${JMCP_UI_AUTH_ENABLED}
+      - JMCP_UI_AUTH_USERNAME=${JMCP_UI_AUTH_USERNAME}
+      - JMCP_UI_AUTH_PASSWORD=${JMCP_UI_AUTH_PASSWORD}
+      - JMCP_UI_AUTH_TTL_MINUTES=${JMCP_UI_AUTH_TTL_MINUTES}
+    volumes:
+      - ./plugins:/plugins  # 持久化 Jenkins 插件目录
+      - ./public:/app/public:ro  # 挂载前端静态资源，HTML/CSS 实时生效
+    ports:
+      - "3000:3000"  # 映射端口到宿主机
+    networks:
+      - jenkins_network  # 配置网络，便于其他服务间的通信
+    logging:
+      driver: "json-file"  # 设置日志驱动
+      options:
+        max-size: "10m"  # 设置日志文件最大大小
+        max-file: "3"    # 保留最近 3 个日志文件
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]  # 健康检查，确保 Jenkins MCP 服务器可以访问
+      interval: 30s  # 检查频率
+      retries: 3  # 如果失败 3 次，容器会被认为不健康
+      timeout: 30s  # 超过 30 秒未响应会被视为健康检查失败
+      start_period: 30s  # 启动后 30 秒开始健康检查
+
+networks:
+  jenkins_network:
+    driver: bridge  # 默认网络配置，适合生产环境

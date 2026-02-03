@@ -1,0 +1,2927 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jenkins MCP WebUI</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="shortcut icon" type="image/svg+xml" href="/logo.svg">
+  <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --bg-strong: #ffffff;
+      --sidebar: #ffffff;
+      --sidebar-dark: #111827;
+      --sidebar-accent: #0f172a;
+      --card: #ffffff;
+      --card-soft: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #16a34a;
+      --primary-soft: #dcfce7;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --field-bg: #ffffff;
+      --font-xs: 11px;
+      --font-sm: 12px;
+      --font-md: 13px;
+      --font-lg: 15px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-xl: 18px;
+      --shadow-soft: 0 10px 25px rgba(15, 23, 42, 0.06);
+      --shadow-strong: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .login-shell {
+      min-height: 100vh;
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-shell.active {
+      display: flex;
+    }
+    .login-card {
+      width: min(420px, 92vw);
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-strong);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .login-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .login-input-wrap input {
+      padding-right: 86px;
+    }
+    .login-toggle-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 4px 10px;
+      margin: 0;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 11px;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+      box-shadow: none;
+    }
+    .login-toggle-btn:hover {
+      background: #d1d5db;
+      box-shadow: none;
+      transform: translateY(-50%);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .login-brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #111827;
+      color: #f9fafb;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .login-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .login-hint {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .login-error {
+      font-size: 12px;
+      color: #dc2626;
+      min-height: 16px;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 20px;
+    }
+    .app-shell.auth-hidden {
+      display: none;
+    }
+    .sidebar {
+      background: var(--sidebar);
+      border-radius: 12px;
+      padding: 20px 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 540px;
+    }
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 0 0, #22c55e 0, #22c55e 45%, #16a34a 60%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f9fafb;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .sidebar-logo-text-main {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .sidebar-logo-text-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sidebar-section-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: #9ca3af;
+      margin: 4px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .sidebar-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .sidebar-item-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sidebar-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #d1d5db;
+    }
+    .sidebar-item-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #374151;
+    }
+    .sidebar-item:hover {
+      background: rgba(15, 23, 42, 0.04);
+      color: #111827;
+    }
+    .sidebar-item.active {
+      background: var(--sidebar-dark);
+      color: #f9fafb;
+    }
+    .sidebar-item.active .sidebar-dot {
+      background: #22c55e;
+    }
+    .sidebar-item.active .sidebar-item-tag {
+      border-color: #f97316;
+      background: rgba(248, 250, 252, 0.04);
+      color: #fef3c7;
+    }
+    .sidebar-section-block {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.4);
+    }
+    .sidebar-bottom {
+      margin-top: 20px;
+      padding: 12px 10px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #e5e7eb;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-bottom-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .sidebar-bottom-desc {
+      color: #9ca3af;
+    }
+    .sidebar-bottom-pill {
+      margin-top: 6px;
+      align-self: flex-start;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(248, 250, 252, 0.06);
+      font-size: 11px;
+    }
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .topbar-title {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+    }
+    .topbar-sub {
+      font-size: var(--font-md);
+      color: var(--muted);
+    }
+    .topbar-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border-radius: 999px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      min-width: 240px;
+      max-width: 320px;
+    }
+    .topbar-search-icon {
+      font-size: 14px;
+      opacity: 0.7;
+    }
+    .topbar-search-input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 13px;
+      width: 100%;
+      color: var(--text);
+    }
+    .topbar-search-input::placeholder {
+      color: #9ca3af;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stats-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stats-card-warning {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
+    }
+    .stats-label {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stats-value {
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .stats-extra {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+    .stats-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #ecfdf3;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .stats-tag.warn {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fed7aa;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 2fr;
+      grid-template-rows: auto auto;
+      gap: 16px;
+    }
+    .grid .card:nth-child(1) {
+      grid-column: 1 / 3;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-strong);
+      transition: box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .group {
+      margin-top: 10px;
+    }
+    label {
+      display: block;
+      margin: 8px 0 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--field-bg);
+      color: var(--text);
+      outline: none;
+      font-size: 13px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    input::placeholder,
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    }
+    button {
+      padding: 8px 14px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 999px;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.08s ease, opacity 0.16s ease;
+    }
+    button.secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    button:hover {
+      opacity: 0.96;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+      opacity: 0.9;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+    .status-strip {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: var(--font-xs);
+      color: var(--muted);
+    }
+    .status-strip-left,
+    .status-strip-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+      background: #ecfdf3;
+      color: #166534;
+      font-size: var(--font-xs);
+      white-space: nowrap;
+    }
+    .status-pill.bad {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+    .status-label {
+      opacity: 0.85;
+    }
+    ul {
+      padding-left: 0;
+      margin: 6px 0;
+      max-height: 220px;
+      overflow: auto;
+      list-style: none;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: #f9fafb;
+    }
+    .badge.blue {
+      color: #2563eb;
+      border-color: #bfdbfe;
+      background: #eff6ff;
+    }
+    .badge.red {
+      color: #dc2626;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .badge.yellow {
+      color: #b45309;
+      border-color: #fed7aa;
+      background: #fffbeb;
+    }
+    .badge.gray {
+      color: #6b7280;
+      border-color: #e5e7eb;
+      background: #f9fafb;
+    }
+    .list-item {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      transition: background 0.12s ease;
+    }
+    .list-item .name {
+      flex: 1;
+    }
+    .icon {
+      width: 18px;
+      text-align: center;
+      opacity: 0.9;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .breadcrumb {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #111827;
+      border: 1px solid #111827;
+      color: #f9fafb;
+      padding: 8px 12px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .loading {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    pre {
+      white-space: pre-wrap;
+      background: #0b1220;
+      color: #e5e7eb;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #020617;
+      max-height: 260px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+    }
+    .param-row {
+      display: grid;
+      grid-template-columns: minmax(80px, 140px) 1fr;
+      gap: 6px 10px;
+      align-items: flex-start;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .param-meta {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .param-label {
+      font-weight: 500;
+    }
+    .param-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      margin-left: 4px;
+      background: #f9fafb;
+    }
+    .param-row:last-child {
+      border-bottom: none;
+    }
+    #paramList {
+      max-height: 220px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .build-list {
+      max-height: 200px;
+      overflow: auto;
+      padding-right: 4px;
+      margin-top: 4px;
+    }
+    .build-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+      border-radius: 10px;
+      transition: background 0.12s ease;
+    }
+    .build-row:last-child {
+      border-bottom: none;
+    }
+    .build-meta {
+      flex: 1;
+      color: var(--muted);
+    }
+    .card-highlight {
+      background: #ffffff;
+      border-color: rgba(22, 163, 74, 0.35);
+      color: var(--text);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    .card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.12);
+    }
+    .list-item:hover,
+    .build-row:hover {
+      background: #f9fafb;
+    }
+    @media (max-width: 1200px) {
+      .stats-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 12px;
+      }
+      .sidebar {
+        min-height: auto;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .grid .card:nth-child(1) {
+        grid-column: auto;
+      }
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .topbar-search {
+        width: 100%;
+      }
+      .param-row {
+        grid-template-columns: 1fr;
+      }
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="login-shell">
+    <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <div class="login-brand-badge">JM</div>
+        <div>
+          <div id="loginTitle" class="login-title">Jenkins MCP 控制台</div>
+          <div class="login-subtitle">面向流水线管理与 MCP 工具调度的企业级控制台</div>
+        </div>
+      </div>
+      <div class="login-hint">请使用管理员账号登录，登录成功后进入控制台。</div>
+      <div class="group" style="margin:0;">
+        <label>用户名</label>
+        <input type="text" id="uiAuthUsername" placeholder="admin">
+      </div>
+      <div class="group" style="margin:0;">
+        <label>密码</label>
+        <div class="login-input-wrap">
+          <input type="password" id="uiAuthPassword" placeholder="请输入密码">
+          <button type="button" id="uiAuthTogglePassword" class="login-toggle-btn">显示</button>
+        </div>
+      </div>
+      <div id="uiAuthError" class="login-error"></div>
+      <button id="uiAuthLoginBtn" style="width:100%;">登录并进入控制台</button>
+    </div>
+  </div>
+  <div class="app-shell auth-hidden" id="appShell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-badge">JM</div>
+          <div>
+            <div class="sidebar-logo-text-main">Jenkins MCP 控制台</div>
+            <div class="sidebar-logo-text-sub">集中管理流水线 · 工具与调用</div>
+          </div>
+        </div>
+        <div>
+          <div class="sidebar-section-title">工作台</div>
+          <ul class="sidebar-nav">
+            <li class="sidebar-item active" id="navOverview">
+              <div class="sidebar-item-label">
+                <span class="sidebar-dot"></span>
+                <span>概览</span>
+              </div>
+              <span class="sidebar-item-tag">Live</span>
+            </li>
+            <li class="sidebar-item" id="navPipelines">
+              <div class="sidebar-item-label">
+                <span class="sidebar-dot"></span>
+                <span>流水线列表</span>
+              </div>
+            </li>
+            <li class="sidebar-item" id="navBuilds">
+              <div class="sidebar-item-label">
+                <span class="sidebar-dot"></span>
+                <span>构建历史与日志</span>
+              </div>
+            </li>
+            <li class="sidebar-item" id="navMcpTools">
+              <div class="sidebar-item-label">
+                <span class="sidebar-dot"></span>
+                <span>MCP 工具</span>
+              </div>
+            </li>
+          </ul>
+          <div class="sidebar-section-block">
+            <div class="sidebar-section-title">平台</div>
+            <ul class="sidebar-nav">
+              <li class="sidebar-item" id="navAudit">
+                <div class="sidebar-item-label">
+                  <span class="sidebar-dot"></span>
+                  <span>权限与审计</span>
+                </div>
+              </li>
+              <li class="sidebar-item" id="navConfig">
+                <div class="sidebar-item-label">
+                  <span class="sidebar-dot"></span>
+                  <span>连接配置</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="sidebar-bottom-title">准备发布新流水线？</div>
+        <div class="sidebar-bottom-desc">支持从 UI 或 MCP 一键触发和回滚。</div>
+        <div class="sidebar-bottom-pill">安全控制 · 审计记录已开启</div>
+        <button id="uiLogoutBtn" class="secondary" style="margin-top:12px; width:100%;">退出登录</button>
+      </div>
+    </aside>
+    <main class="main" id="mainContainer">
+      <!-- 概览视图 -->
+      <div id="viewOverview">
+        <div class="topbar">
+          <div class="topbar-text">
+            <h2 class="topbar-title">控制台概览</h2>
+            <div class="topbar-sub">实时监控 Jenkins 实例状态与流水线健康度</div>
+          </div>
+          <div class="topbar-search">
+            <span class="topbar-search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="globalSearch" class="topbar-search-input" placeholder="搜索流水线、任务或日志...">
+          </div>
+        </div>
+
+        <div class="status-strip" id="statusStrip">
+          <div class="status-strip-left">
+            <span class="status-label">Jenkins:</span>
+            <span class="status-pill" id="statusJenkins">检测中...</span>
+            <span id="statusJenkinsUrl"></span>
+          </div>
+          <div class="status-strip-right">
+            <span class="status-label">MCP 请求:</span>
+            <span id="statusMcpReq">-</span>
+            <span class="status-label">错误:</span>
+            <span id="statusMcpErr">-</span>
+          </div>
+        </div>
+
+        <div class="stats-row" style="margin-top:10px;">
+          <div class="stats-card">
+            <div class="stats-label">
+              <span>在线流水线</span>
+              <span class="stats-tag">Active</span>
+            </div>
+            <div class="stats-value" id="statPipelines">-</div>
+            <div class="stats-extra">当前实例配置的总数</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-label">
+              <span>今日构建次数</span>
+              <span class="stats-tag">Today</span>
+            </div>
+            <div class="stats-value" id="statTodayBuilds">-</div>
+            <div class="stats-extra">今天触发的构建总次数</div>
+          </div>
+            <div class="stats-card">
+            <div class="stats-label">
+              <span>今日失败任务数</span>
+              <span class="stats-tag warn" id="statFailingTag">Healthy</span>
+            </div>
+            <div class="stats-value" id="statFailingJobs">-</div>
+            <div class="stats-extra">今天失败的构建次数</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-label">
+              <span>节点健康状态</span>
+              <span class="stats-tag">Live</span>
+            </div>
+            <div class="stats-value" id="statNodesStatus">-</div>
+            <div class="stats-extra">Jenkins节点在线状态</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-label">
+              <span>已接入工具</span>
+              <span class="stats-tag">MCP</span>
+            </div>
+            <div class="stats-value" id="statMcpTools">-</div>
+            <div class="stats-extra">通过 MCP 协议暴露的接口</div>
+          </div>
+        </div>
+
+        <div style="margin-top:4px;font-size:11px;color:var(--muted);">
+          <span id="statLastUpdated">统计数据加载中...</span>
+        </div>
+
+        <section class="grid" style="margin-top:16px;">
+          <div class="card">
+            <div class="row">
+              <h3>流水线目录与快速构建</h3>
+              <div class="toolbar">
+                <button class="secondary" id="refreshListBtn">刷新</button>
+                <button id="backBtn" style="display:none;">返回上级</button>
+              </div>
+            </div>
+            <div class="breadcrumb" id="breadcrumb">/</div>
+            <ul id="jobList">
+              <li class="loading">正在加载 Jenkins 数据...</li>
+            </ul>
+            <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
+              <div class="row" style="margin-bottom:6px;">
+                <div style="font-size:13px;font-weight:500;">构建当前选中流水线</div>
+                <div id="selectedJobLabel" style="font-size:12px;color:var(--muted);max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+              </div>
+              <div class="card-sub" style="margin-bottom:6px;">从上方列表选择流水线后，可在此直接配置参数并触发构建。</div>
+              <div id="paramContainer" style="display:none;">
+                <div id="paramList"></div>
+                <button id="buildBtn" style="width:100%;margin-top:12px;">立即触发构建</button>
+              </div>
+              <div id="noParamHint" style="color:var(--muted);font-size:13px;padding:10px 0;">
+                请先在上方列表中选择一个流水线作业。
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="display:none;">
+            <div class="row">
+              <h3>构建日志与实时排障</h3>
+              <button id="stopLogBtn" class="secondary" style="display:none;">停止刷新</button>
+            </div>
+            <div class="card-sub" id="logTitle">等待任务触发...</div>
+            <pre id="logContent">暂无日志数据</pre>
+          </div>
+        </section>
+
+        <!-- 日志弹窗（优化：触发后居中自适应显示） -->
+        <div id="logModal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle" style="display:none; position:fixed; left:50%; top:50%; transform: translate(-50%, -50%); width:clamp(480px, 60vw, 900px); max-height:70vh; background:#111827; color:#e5e7eb; border:1px solid #374151; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,0.3); z-index:1000; cursor:default;">
+          <div id="logModalHeader" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid #374151; cursor:move;">
+            <div id="logModalTitle" style="font-weight:600; font-size:13px;">实时日志窗口</div>
+            <div style="display:flex; gap:8px;">
+              <button id="logModalStopBtn" class="secondary" style="font-size:12px;">停止</button>
+              <button id="logModalCloseBtn" class="secondary" style="font-size:12px;">关闭</button>
+            </div>
+          </div>
+          <pre id="logModalContent" style="margin:0; padding:10px 12px; font-size:12px; max-height: calc(70vh - 44px); overflow:auto; white-space: pre-wrap;"></pre>
+        </div>
+
+        <!-- 4. 底部大卡片 (新增) -->
+        <section class="grid" style="margin-top:8px;">
+          <!-- 历史搜索 -->
+          <div class="card" style="grid-column: 1 / 2;">
+            <div class="row">
+              <h3>历史构建搜索与健康度</h3>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="searchBuildInput" placeholder="任务名..." style="width:120px;">
+                <button id="searchBuildBtn">搜索</button>
+              </div>
+            </div>
+            <div id="buildResults" class="build-list">
+              <div style="color:var(--muted);font-size:12px;padding:10px 0;">输入任务名查询最近构建记录。</div>
+            </div>
+            <div id="healthSummary" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+          </div>
+
+          <!-- 橙色创建卡片 -->
+          <div class="card" style="grid-column: 2 / 3;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:15px;font-weight:600;">准备发布新工具或流水线？</div>
+              <div style="font-size:12px;color:var(--muted);">
+                在 Jenkins 中创建新的作业配置，并可通过 MCP 或本页面统一管理、触发与回滚。
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;">
+                <div style="font-size:11px;color:#9ca3af;">
+                  将跳转到 Jenkins 的新建作业页面，具体模板和权限由 Jenkins 控制。
+                </div>
+                <button id="createToolBtn" style="background:#f97316;color:#fefce8;padding-inline:18px;">创建工具/流水线</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 审计视图 -->
+      <div id="viewAudit" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-text">
+            <h2 class="topbar-title">权限与审计</h2>
+            <div class="topbar-sub">查看所有通过 MCP 和 Web 控制台触发的操作记录</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3>操作审计日志</h3>
+          <ul id="auditLogList" style="max-height: 500px;">
+            <li class="loading">正在加载审计数据...</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 流水线全量列表 -->
+      <div id="viewPipelines" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-text">
+            <h2 class="topbar-title">流水线全量列表</h2>
+            <div class="topbar-sub">搜索并管理 Jenkins 实例中的所有流水线</div>
+          </div>
+          <div class="topbar-search">
+            <span class="topbar-search-icon">🔍</span>
+            <input type="text" id="pipelineListSearch" class="topbar-search-input" placeholder="输入名称搜索流水线...">
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="row">
+            <h3>所有流水线</h3>
+            <button class="secondary" id="refreshAllPipelinesBtn">强制刷新缓存</button>
+          </div>
+          <ul id="allPipelinesList" style="margin-top:10px;">
+            <li class="loading">正在加载全量数据...</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 构建与日志视图 -->
+      <div id="viewBuilds" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-text">
+            <h2 class="topbar-title">构建历史与日志查询</h2>
+            <div class="topbar-sub">深度查询历史记录与实时排障</div>
+          </div>
+        </div>
+        <div class="grid" style="margin-top:16px;">
+          <div class="card">
+            <h3>查询任务</h3>
+            <div class="group">
+              <label>任务全名</label>
+              <input type="text" id="buildViewJobName" placeholder="例如: folder/my-pipeline">
+            </div>
+            <button id="buildViewSearchBtn" style="width:100%;margin-top:10px;">查询最近构建</button>
+            <div class="row" style="margin-top:8px;gap:6px;">
+              <button id="buildViewRetryFailedBtn" class="secondary">重试最近失败构建</button>
+              <span id="buildViewRetryInfo" style="font-size:11px;color:var(--muted);flex:1;text-align:right;"></span>
+            </div>
+            <div id="buildViewResults" style="margin-top:15px;"></div>
+          </div>
+          <div class="card" style="grid-column: span 2;">
+            <div class="row">
+              <h3 id="buildViewLogTitle">日志详情</h3>
+              <button id="buildViewStopLogBtn" class="secondary" style="display:none;">停止刷新</button>
+            </div>
+            <pre id="buildViewLogContent" style="min-height:400px;max-height:600px;">请先在左侧选择一个构建记录。</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- MCP 工具视图 -->
+      <div id="viewMcpTools" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-text">
+            <h2 class="topbar-title">MCP 工具集</h2>
+            <div class="topbar-sub">当前已加载并暴露给 MCP 客户端的工具列表</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3>可用工具列表</h3>
+          <div id="mcpToolsList" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:16px; margin-top:10px;">
+            <!-- 工具卡片将在这里动态生成 -->
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <div class="row">
+            <h3>节点健康状态</h3>
+            <button id="refreshNodesBtn" class="secondary">刷新</button>
+          </div>
+          <div id="nodesStatusList" class="build-list">
+            <div class="loading">点击“刷新”获取 Jenkins 节点状态。</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3>通用 MCP 工具调试面板</h3>
+          <div class="group">
+            <label>选择工具</label>
+            <select id="genericToolSelect"></select>
+          </div>
+          <div class="group">
+            <label>参数输入</label>
+            <div id="genericToolParams" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+          </div>
+          <button id="genericToolInvokeBtn" style="width:100%;margin-top:10px;">调用选中工具</button>
+          <pre id="genericToolResult" style="margin-top:10px;max-height:260px;overflow:auto;font-size:13px;line-height:1.6;background:#ffffff;color:#111827;padding:10px 12px;border-radius:10px;border:1px solid rgba(15,23,42,0.12);font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;">选择工具后自动生成参数输入区域。</pre>
+        </div>
+      </div>
+
+      <!-- 配置视图 -->
+      <div id="viewConfig" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-text">
+            <h2 class="topbar-title">连接配置</h2>
+            <div class="topbar-sub">动态调整 Jenkins 实例连接信息</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px; max-width: 600px;">
+          <h3>Jenkins 连接设置</h3>
+          <div class="group">
+            <label>Jenkins URL</label>
+            <input type="text" id="configUrl" placeholder="http://jenkins.example.com:8080">
+          </div>
+          <div class="group">
+            <label>用户名</label>
+            <input type="text" id="configUser" placeholder="admin">
+          </div>
+          <div class="group">
+            <label>API Token / 密码</label>
+            <input type="password" id="configToken" placeholder="留空则不修改 (********)">
+          </div>
+          <button id="saveConfigBtn" style="width:100%; margin-top:20px;">保存配置并重新连接</button>
+          <div id="configStatus" style="margin-top:10px; font-size:12px;"></div>
+        </div>
+        <div class="card" style="margin-top:16px; max-width: 600px;">
+          <h3>n8n Chat 嵌入设置</h3>
+          <div class="group">
+            <label>Webhook URL</label>
+            <input type="text" id="n8nWebhookUrl" placeholder="例如 http://localhost:5678/webhook/xxxx/chat" value="http://172.26.152.224/webhook/678df166-2311-459c-b6ee-239f45e0c28c/chat">
+          </div>
+          <div class="group">
+            <label style="display:flex;align-items:center;gap:8px;">
+              <input type="checkbox" id="n8nChatEnabled" style="width:auto;height:auto;margin:0;">
+              启用 n8n Chat 嵌入
+            </label>
+          </div>
+          <button id="initN8nChatBtn" style="width:100%; margin-top:16px;">初始化 n8n Chat</button>
+          <div style="margin-top:8px;font-size:12px;color:var(--muted);">
+            请确保在 n8n 的 Chat Trigger 节点中已将当前站点域名加入允许来源。
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="n8n-chat"></div>
+  <div class="toast" id="toast"></div>
+  <script type="module">
+    (async () => {
+      try {
+        const mod = await import('https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js');
+        window.__n8nCreateChat = mod.createChat;
+        window.dispatchEvent(new Event('n8n-chat-ready'));
+      } catch (e) {
+        window.__n8nChatError = e;
+        window.dispatchEvent(new Event('n8n-chat-error'));
+      }
+    })();
+  </script>
+  <script>
+    const toast = (msg) => {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('visible');
+      void t.offsetWidth;
+      if (t.__hideTimer) {
+        clearTimeout(t.__hideTimer);
+      }
+      t.classList.add('visible');
+      t.__hideTimer = setTimeout(() => {
+        t.classList.remove('visible');
+      }, 2000);
+    };
+    const UI_AUTH_TOKEN_KEY = 'jmcp:uiAuthToken';
+    const getUiAuthToken = () => {
+      try {
+        return window.localStorage ? window.localStorage.getItem(UI_AUTH_TOKEN_KEY) || '' : '';
+      } catch (e) {
+        return '';
+      }
+    };
+    const setUiAuthToken = (token) => {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(UI_AUTH_TOKEN_KEY, token);
+        }
+      } catch (e) {
+      }
+    };
+    const clearUiAuthToken = () => {
+      try {
+        if (window.localStorage) {
+          window.localStorage.removeItem(UI_AUTH_TOKEN_KEY);
+        }
+      } catch (e) {
+      }
+    };
+    let uiAuthEnabled = false;
+    let uiAuthed = false;
+    let appBootstrapped = false;
+    const loginView = document.getElementById('loginView');
+    const appShell = document.getElementById('appShell');
+    const logoutBtn = document.getElementById('uiLogoutBtn');
+    const showLoginError = (message) => {
+      const errorEl = document.getElementById('uiAuthError');
+      if (errorEl) errorEl.textContent = message || '';
+    };
+    const setAuthUiState = (authed) => {
+      uiAuthed = !!authed;
+      if (!uiAuthEnabled) {
+        if (loginView) loginView.classList.remove('active');
+        if (appShell) appShell.classList.remove('auth-hidden');
+        if (logoutBtn) logoutBtn.style.display = 'none';
+        return;
+      }
+      if (loginView) loginView.classList.toggle('active', !uiAuthed);
+      if (appShell) appShell.classList.toggle('auth-hidden', !uiAuthed);
+      if (logoutBtn) logoutBtn.style.display = uiAuthed ? 'inline-flex' : 'none';
+      if (!uiAuthed) {
+        const userInput = document.getElementById('uiAuthUsername');
+        if (userInput) userInput.focus();
+      } else {
+        showLoginError('');
+      }
+    };
+    const rawFetch = window.fetch.bind(window);
+    window.fetch = (input, init = {}) => {
+      const token = getUiAuthToken();
+      const initHeaders = init && (init.headers || {});
+      const headers = new Headers(initHeaders);
+      if (token) headers.set('X-UI-Auth-Token', token);
+      return rawFetch(input, { ...init, headers }).then(async (res) => {
+        if (res.status === 401) {
+          let payload = null;
+          try {
+            payload = await res.clone().json();
+          } catch (e) {
+          }
+          if (payload && payload.uiAuthRequired) {
+            uiAuthEnabled = true;
+            clearUiAuthToken();
+            setAuthUiState(false);
+            showLoginError('会话已过期，请重新登录');
+          }
+        }
+        return res;
+      });
+    };
+    const appendAuthToken = (url) => {
+      const token = getUiAuthToken();
+      if (!token) return url;
+      const u = new URL(url, window.location.origin);
+      u.searchParams.set('token', token);
+      return u.pathname + u.search;
+    };
+    const bootstrapApp = () => {
+      if (appBootstrapped) return;
+      appBootstrapped = true;
+      scheduleAutoInitN8n();
+      listJobs();
+      loadStats();
+      loadHealthStatus();
+      loadMetricsOverview();
+      setInterval(() => {
+        loadHealthStatus();
+        loadMetricsOverview();
+      }, 30000);
+    };
+    const ensureAuthAndBootstrap = async () => {
+      try {
+        const res = await fetch('/auth/status');
+        const data = await res.json();
+        uiAuthEnabled = !!(data && data.enabled);
+        if (!uiAuthEnabled) {
+          setAuthUiState(true);
+          bootstrapApp();
+          return;
+        }
+        if (data && data.authenticated) {
+          setAuthUiState(true);
+          bootstrapApp();
+          return;
+        }
+        setAuthUiState(false);
+      } catch (e) {
+        setAuthUiState(true);
+        bootstrapApp();
+      }
+    };
+    const handleUiLogin = async () => {
+      const userInput = document.getElementById('uiAuthUsername');
+      const passInput = document.getElementById('uiAuthPassword');
+      const username = userInput ? userInput.value.trim() : '';
+      const password = passInput ? passInput.value.trim() : '';
+      if (!username || !password) {
+        showLoginError('请输入用户名和密码');
+        return;
+      }
+      try {
+        const res = await rawFetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        if (!res.ok) {
+          showLoginError('账号或密码错误');
+          return;
+        }
+        const data = await res.json();
+        if (data && data.token) {
+          setUiAuthToken(data.token);
+          showLoginError('');
+          setAuthUiState(true);
+          bootstrapApp();
+          switchView('viewOverview');
+          toast('登录成功');
+          return;
+        }
+        showLoginError('登录失败，请重试');
+      } catch (e) {
+        showLoginError('登录失败，请检查网络');
+      }
+    };
+    const loginBtn = document.getElementById('uiAuthLoginBtn');
+    if (loginBtn) loginBtn.addEventListener('click', handleUiLogin);
+    const passInput = document.getElementById('uiAuthPassword');
+    if (passInput) passInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleUiLogin();
+    });
+    const toggleBtn = document.getElementById('uiAuthTogglePassword');
+    if (toggleBtn && passInput) {
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = passInput.getAttribute('type') === 'password';
+        passInput.setAttribute('type', isHidden ? 'text' : 'password');
+        toggleBtn.textContent = isHidden ? '隐藏' : '显示';
+      });
+    }
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        const token = getUiAuthToken();
+        try {
+          await rawFetch('/auth/logout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-UI-Auth-Token': token },
+            body: JSON.stringify({ token })
+          });
+        } catch (e) {
+        }
+        clearUiAuthToken();
+        setAuthUiState(false);
+        showLoginError('已退出登录');
+        const passInput = document.getElementById('uiAuthPassword');
+        if (passInput) passInput.value = '';
+      });
+    }
+    ensureAuthAndBootstrap();
+    const colorBadgeClass = (color) => {
+      if (!color) return 'gray';
+      if (color.includes('blue')) return 'blue';
+      if (color.includes('red')) return 'red';
+      if (color.includes('yellow')) return 'yellow';
+      return 'gray';
+    };
+    // 视图切换逻辑
+    const switchView = (viewId) => {
+      if (uiAuthEnabled && !uiAuthed) {
+        setAuthUiState(false);
+        return;
+      }
+      const views = ['viewOverview', 'viewPipelines', 'viewBuilds', 'viewMcpTools', 'viewAudit', 'viewConfig'];
+      views.forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.style.display = v === viewId ? 'block' : 'none';
+      });
+
+      // 更新侧边栏状态
+      const navIds = {
+        'viewOverview': 'navOverview',
+        'viewPipelines': 'navPipelines',
+        'viewBuilds': 'navBuilds',
+        'viewMcpTools': 'navMcpTools',
+        'viewAudit': 'navAudit',
+        'viewConfig': 'navConfig'
+      };
+      document.querySelectorAll('.sidebar-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.id === navIds[viewId]) item.classList.add('active');
+      });
+
+      if (viewId === 'viewPipelines') loadAllPipelines();
+      if (viewId === 'viewOverview') {
+        loadStats();
+        loadHealthStatus();
+        loadMetricsOverview();
+      }
+      if (viewId === 'viewMcpTools') {
+        loadMcpTools();
+        loadNodesStatus();
+      }
+      if (viewId === 'viewAudit') loadAuditLogs();
+      if (viewId === 'viewConfig') loadConfig();
+    };
+
+    document.getElementById('navOverview').addEventListener('click', () => switchView('viewOverview'));
+    document.getElementById('navPipelines').addEventListener('click', () => switchView('viewPipelines'));
+    document.getElementById('navBuilds').addEventListener('click', () => switchView('viewBuilds'));
+    document.getElementById('navMcpTools').addEventListener('click', () => switchView('viewMcpTools'));
+    document.getElementById('navAudit').addEventListener('click', () => switchView('viewAudit'));
+    document.getElementById('navConfig').addEventListener('click', () => switchView('viewConfig'));
+
+    let __n8nChatInited = false;
+    let __n8nAutoInitTimer = null;
+
+    function isN8nChatEnabled() {
+      const toggle = document.getElementById('n8nChatEnabled');
+      if (toggle && typeof toggle.checked === 'boolean') {
+        return toggle.checked;
+      }
+      try {
+        if (window.localStorage) {
+          return window.localStorage.getItem('jmcp:n8nChatEnabled') === '1';
+        }
+      } catch (e) {
+      }
+      return false;
+    }
+
+    function autoInitN8nChat() {
+      if (__n8nChatInited) return;
+      if (!isN8nChatEnabled()) return;
+      let saved = '';
+      try {
+        if (window.localStorage) {
+          const v = window.localStorage.getItem('jmcp:n8nWebhookUrl');
+          if (v) saved = v;
+        }
+      } catch (e) {
+      }
+      if (!saved) return;
+      const input = document.getElementById('n8nWebhookUrl');
+      if (input) {
+        input.value = saved;
+      }
+      if (!window.__n8nCreateChat) {
+        return;
+      }
+      initN8nChat(true);
+    }
+
+    function scheduleAutoInitN8n() {
+      if (__n8nAutoInitTimer) return;
+      __n8nAutoInitTimer = setInterval(() => {
+        if (window.__n8nCreateChat) {
+          clearInterval(__n8nAutoInitTimer);
+          __n8nAutoInitTimer = null;
+          autoInitN8nChat();
+        }
+      }, 500);
+    }
+
+    window.addEventListener('n8n-chat-ready', () => {
+      autoInitN8nChat();
+      if (__n8nAutoInitTimer) {
+        clearInterval(__n8nAutoInitTimer);
+        __n8nAutoInitTimer = null;
+      }
+    });
+
+    // 全量流水线逻辑
+    let __allPipelines = [];
+    async function loadAllPipelines(force = false) {
+      const el = document.getElementById('allPipelinesList');
+      if (!force && __allPipelines.length) {
+        renderAllPipelines(__allPipelines);
+        return;
+      }
+      el.innerHTML = '<li class="loading">正在扫描 Jenkins 全量流水线... (这可能需要一些时间)</li>';
+      try {
+        const res = await fetch('/api/jobs/recursive');
+        const data = await res.json();
+        __allPipelines = (data.items || []).filter(i => i.type === 'pipeline');
+        renderAllPipelines(__allPipelines);
+      } catch (e) {
+        el.innerHTML = '<li class="list-item text-danger">扫描失败</li>';
+      }
+    }
+
+     function renderAllPipelines(items) {
+       const el = document.getElementById('allPipelinesList');
+       const search = document.getElementById('pipelineListSearch').value.toLowerCase();
+       const filtered = items.filter(i => 
+         (i.displayName || i.name).toLowerCase().includes(search) || 
+         (i.fullName || i.name).toLowerCase().includes(search)
+       );
+
+       if (!filtered.length) {
+         el.innerHTML = '<li class="list-item"><span class="muted">没有匹配的流水线</span></li>';
+          return;
+       }
+
+       el.innerHTML = filtered.map(i => `
+         <li class="list-item">
+           <span class="icon">⛓️</span>
+           <span class="name">
+             <strong>${i.displayName}</strong>
+             <div style="font-size:11px;color:var(--muted);">${i.fullName || i.name}</div>
+           </span>
+           <span class="badge ${colorBadgeClass(i.color)}">Pipeline</span>
+           <div style="display:flex;gap:8px;">
+            <button class="secondary" onclick="copyJobNameToClipboard('${i.fullName || i.name}')">复制名称</button>
+            <button onclick="goTrigger('${i.fullName || i.name}')">去触发</button>
+           </div>
+         </li>
+       `).join('');
+     }
+
+    document.getElementById('pipelineListSearch').addEventListener('input', () => renderAllPipelines(__allPipelines));
+    document.getElementById('refreshAllPipelinesBtn').addEventListener('click', () => loadAllPipelines(true));
+
+    // MCP 工具逻辑
+    let __mcpTools = [];
+    async function loadMcpTools() {
+      const el = document.getElementById('mcpToolsList');
+      el.innerHTML = '<div class="loading">正在获取工具定义...</div>';
+      try {
+        const toolsRes = await fetch('/api/mcp/tools');
+        if (!toolsRes.ok) {
+          el.innerHTML = '<div class="text-danger">工具列表加载失败</div>';
+          return;
+        }
+        const tools = await toolsRes.json();
+        __mcpTools = Array.isArray(tools) ? tools : [];
+        if (!__mcpTools.length) {
+          el.innerHTML = '<div class="muted">当前没有可用的 MCP 工具。</div>';
+          renderGenericToolSelector();
+          return;
+        }
+        el.innerHTML = __mcpTools.map(t => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:start;">
+              <h3 style="margin:0;color:var(--primary);">${t.name}</h3>
+              <span class="stats-tag">Tool</span>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin:8px 0;">${t.description}</p>
+            <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">
+              <strong>参数:</strong> ${Object.keys(t.inputSchema.properties).join(', ') || '无'}
+            </p>
+          </div>
+        `).join('');
+        renderGenericToolSelector();
+      } catch (e) {
+        el.innerHTML = '<div class="text-danger">工具列表加载失败</div>';
+      }
+    }
+
+    async function loadNodesStatus() {
+      const list = document.getElementById('nodesStatusList');
+      if (!list) return;
+      list.innerHTML = '<div class="loading">正在获取节点状态...</div>';
+      try {
+        const res = await fetch('/api/nodes/status');
+        const nodes = await res.json();
+        if (!res.ok) {
+          const msg = nodes?.error || '节点状态获取失败';
+          list.innerHTML = `<div class="text-danger">${msg}</div>`;
+          toast(msg);
+          return;
+        }
+        if (!Array.isArray(nodes) || !nodes.length) {
+          list.innerHTML = '<div class="muted">暂无节点信息</div>';
+          return;
+        }
+        list.innerHTML = nodes.map(n => {
+          const offline = !!n.offline || !!n.temporarilyOffline;
+          const badge = offline ? 'red' : 'blue';
+          const capacity = typeof n.totalExecutors === 'number' ? n.totalExecutors : n.numExecutors;
+          const idle = typeof n.idleExecutors === 'number' ? n.idleExecutors : undefined;
+          const labels = Array.isArray(n.labels) ? n.labels.join(', ') : '';
+          const extra = [];
+          if (typeof capacity === 'number') extra.push(`并发: ${capacity}`);
+          if (typeof idle === 'number') extra.push(`空闲: ${idle}`);
+          if (labels) extra.push(`标签: ${labels}`);
+          if (n.offlineCauseReason) extra.push(n.offlineCauseReason);
+          return `
+            <div class="build-row">
+              <div class="build-meta">
+                <strong>${n.displayName || n.name || '节点'}</strong>
+                <span class="badge ${badge}">${offline ? 'OFFLINE' : 'ONLINE'}</span>
+                ${extra.length ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${extra.join(' · ')}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        list.innerHTML = '<div class="text-danger">节点状态获取失败</div>';
+        toast('节点状态获取失败: ' + (e && e.message ? e.message : '未知错误'));
+      }
+    }
+
+    const pipelineStatusBtn = document.getElementById('pipelineStatusBtn');
+    if (pipelineStatusBtn) {
+      pipelineStatusBtn.addEventListener('click', () => {
+        queryPipelineStatus();
+      });
+    }
+
+    function initN8nChat(silent) {
+      const input = document.getElementById('n8nWebhookUrl');
+      if (!input) return;
+      const url = input.value.trim();
+      if (!url) {
+        if (!silent) {
+          toast('请先填写 n8n Chat Webhook URL');
+        }
+        return;
+      }
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem('jmcp:n8nWebhookUrl', url);
+        }
+      } catch (e) {
+      }
+      if (__n8nChatInited) {
+        return;
+      }
+      if (!window.__n8nCreateChat) {
+        if (!silent) {
+          toast('n8n Chat 组件未加载');
+        }
+        return;
+      }
+      try {
+        let upstream = url;
+        try {
+          const u = new URL(url);
+          if (!u.port && u.protocol === 'http:') {
+            u.port = '5678';
+          }
+          upstream = u.toString();
+        } catch {
+        }
+        window.__n8nCreateChat({
+          webhookUrl: '/n8n/chat-proxy',
+          webhookConfig: {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-N8N-Webhook-Url': upstream,
+            },
+          },
+          target: '#n8n-chat',
+          mode: 'window',
+        });
+        __n8nChatInited = true;
+      } catch (e) {
+        toast('初始化 n8n Chat 失败');
+      }
+    }
+
+    const n8nInitBtn = document.getElementById('initN8nChatBtn');
+    if (n8nInitBtn) {
+      n8nInitBtn.addEventListener('click', () => {
+        const toggle = document.getElementById('n8nChatEnabled');
+        if (toggle && !toggle.checked) {
+          toggle.checked = true;
+          try {
+            if (window.localStorage) {
+              window.localStorage.setItem('jmcp:n8nChatEnabled', '1');
+            }
+          } catch (e) {
+          }
+        }
+        initN8nChat(false);
+      });
+    }
+
+    const n8nToggle = document.getElementById('n8nChatEnabled');
+    if (n8nToggle) {
+      n8nToggle.addEventListener('change', () => {
+        const enabled = n8nToggle.checked;
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem('jmcp:n8nChatEnabled', enabled ? '1' : '0');
+          }
+        } catch (e) {
+        }
+        if (enabled) {
+          if (!__n8nChatInited) {
+            initN8nChat(false);
+          }
+        } else {
+          const container = document.getElementById('n8n-chat');
+          if (container) {
+            container.innerHTML = '';
+          }
+          __n8nChatInited = false;
+        }
+      });
+    }
+
+    function renderGenericToolSelector() {
+      const select = document.getElementById('genericToolSelect');
+      const paramsContainer = document.getElementById('genericToolParams');
+      const resultEl = document.getElementById('genericToolResult');
+      if (!select || !paramsContainer || !resultEl) return;
+      select.innerHTML = '';
+      if (!Array.isArray(__mcpTools) || !__mcpTools.length) {
+        select.innerHTML = '<option value="">暂无工具</option>';
+        paramsContainer.innerHTML = '<div class="muted">没有可用 MCP 工具。</div>';
+        resultEl.textContent = '选择工具后自动生成参数输入区域。';
+        return;
+      }
+      __mcpTools.forEach((t, idx) => {
+        const opt = document.createElement('option');
+        opt.value = t.name;
+        opt.textContent = t.name;
+        if (idx === 0) opt.selected = true;
+        select.appendChild(opt);
+      });
+      renderGenericToolParams();
+      select.addEventListener('change', () => {
+        renderGenericToolParams();
+        resultEl.textContent = '已切换工具，请填写参数后点击调用。';
+      });
+    }
+
+    function renderGenericToolParams() {
+      const select = document.getElementById('genericToolSelect');
+      const paramsContainer = document.getElementById('genericToolParams');
+      if (!select || !paramsContainer) return;
+      const name = select.value;
+      const tool = __mcpTools.find(t => t.name === name);
+      if (!tool) {
+        paramsContainer.innerHTML = '<div class="muted">未找到工具定义。</div>';
+        return;
+      }
+      const props = (tool.inputSchema && tool.inputSchema.properties) || {};
+      const required = Array.isArray(tool.inputSchema && tool.inputSchema.required)
+        ? tool.inputSchema.required
+        : [];
+      const keys = Object.keys(props);
+      if (!keys.length) {
+        paramsContainer.innerHTML = '<div class="muted">此工具无输入参数。</div>';
+        return;
+      }
+      paramsContainer.innerHTML = keys.map((k) => {
+        const p = props[k] || {};
+        const label = p.description || k;
+        const isRequired = required.includes(k);
+        const type = p.type || 'string';
+        const id = 'generic-param-' + k;
+        const tag = isRequired ? '<span style="margin-left:4px;font-size:10px;color:#ef4444;">必填</span>' : '';
+        if (type === 'boolean') {
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div>${label}${tag}</div>
+              <select id="${id}">
+                <option value="">未设置</option>
+                <option value="true">true</option>
+                <option value="false">false</option>
+              </select>
+            </div>
+          `;
+        }
+        if (type === 'object') {
+          return `
+            <div>
+              <div>${label}${tag}</div>
+              <textarea id="${id}" placeholder="请输入 JSON 对象" style="width:100%;min-height:60px;"></textarea>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <div>${label}${tag}</div>
+            <input id="${id}" placeholder="${k}" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderGenericToolResult(name, value) {
+      const resultEl = document.getElementById('genericToolResult');
+      if (!resultEl) return;
+      if (name === 'recent_failed_builds' && value && typeof value === 'object') {
+        const jobName = value.jobName || '';
+        const total = typeof value.total === 'number' ? value.total : 0;
+        const builds = Array.isArray(value.builds) ? value.builds : [];
+        if (!builds.length) {
+          resultEl.innerHTML = `
+            作业：${jobName || '-'}\n最近未找到失败的构建。
+          `;
+          return;
+        }
+        resultEl.innerHTML = builds.map((b) => {
+          const num = b.number;
+          const url = b.url || '';
+          const result = b.result || '';
+          const ts = typeof b.timestamp === 'number' ? new Date(b.timestamp).toLocaleString() : '';
+          const durationMs = typeof b.duration === 'number' ? b.duration : undefined;
+          const mins = durationMs ? (durationMs / 60000).toFixed(1) : '';
+          const who = b.triggeredBy || '';
+          const parts = [];
+          parts.push(`#${num} ${result || ''}`);
+          if (ts) parts.push(ts);
+          if (mins) parts.push(mins + ' 分钟');
+          if (who) parts.push('触发人: ' + who);
+          return parts.join(' | ') + (url ? '\n' + url : '');
+        }).join('\n\n');
+        return;
+      }
+      if (typeof value === 'string') {
+        resultEl.textContent = value;
+        return;
+      }
+      try {
+        resultEl.textContent = JSON.stringify(value, null, 2);
+      } catch {
+        resultEl.textContent = String(value);
+      }
+    }
+
+    async function invokeGenericTool() {
+      const select = document.getElementById('genericToolSelect');
+      const resultEl = document.getElementById('genericToolResult');
+      if (!select || !resultEl) return;
+      const name = select.value;
+      const tool = __mcpTools.find(t => t.name === name);
+      if (!tool) {
+        toast('未找到工具定义');
+        return;
+      }
+      const props = (tool.inputSchema && tool.inputSchema.properties) || {};
+      const required = Array.isArray(tool.inputSchema && tool.inputSchema.required)
+        ? tool.inputSchema.required
+        : [];
+      const args = {};
+      for (const key of Object.keys(props)) {
+        const p = props[key] || {};
+        const type = p.type || 'string';
+        const el = document.getElementById('generic-param-' + key);
+        if (!el) continue;
+        const raw = el.value;
+        if (!raw && !required.includes(key)) {
+          continue;
+        }
+        if (!raw && required.includes(key)) {
+          toast(`参数 ${key} 为必填`);
+          return;
+        }
+        if (type === 'number' || type === 'integer') {
+          const n = Number(raw);
+          if (!Number.isFinite(n)) {
+            toast(`参数 ${key} 必须是数字`);
+            return;
+          }
+          args[key] = n;
+        } else if (type === 'boolean') {
+          if (!raw) continue;
+          args[key] = raw === 'true';
+        } else if (type === 'object') {
+          if (!raw) continue;
+          try {
+            const obj = JSON.parse(raw);
+            if (typeof obj !== 'object' || Array.isArray(obj)) {
+              toast(`参数 ${key} 必须是 JSON 对象`);
+              return;
+            }
+            args[key] = obj;
+          } catch {
+            toast(`参数 ${key} 不是合法 JSON`);
+            return;
+          }
+        } else {
+          args[key] = raw;
+        }
+      }
+      const btn = document.getElementById('genericToolInvokeBtn');
+      if (btn) btn.disabled = true;
+      resultEl.textContent = '正在调用工具 ' + name + ' ...';
+      try {
+        const res = await fetch('/mcp/call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, arguments: args }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = data && data.error ? data.error : '调用失败';
+          resultEl.textContent = msg;
+          toast(msg);
+          return;
+        }
+        const value = data.result !== undefined ? data.result : data;
+        renderGenericToolResult(name, value);
+      } catch (e) {
+        const msg = e && e.message ? e.message : '调用失败';
+        resultEl.textContent = msg;
+        toast('调用 MCP 工具失败: ' + msg);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    const genericInvokeBtn = document.getElementById('genericToolInvokeBtn');
+    if (genericInvokeBtn) {
+      genericInvokeBtn.addEventListener('click', () => {
+        invokeGenericTool();
+      });
+    }
+
+    function renderPipelineStatusResult(value) {
+      const resultEl = document.getElementById('pipelineStatusResult');
+      if (!resultEl) return;
+      if (!value || typeof value !== 'object') {
+        try {
+          resultEl.textContent = JSON.stringify(value, null, 2);
+        } catch {
+          resultEl.textContent = String(value);
+        }
+        return;
+      }
+      const jobName = value.jobName || '';
+      const last = value.lastBuild || null;
+      const health = value.health || {};
+      const windowSize = typeof health.windowSize === 'number' ? health.windowSize : undefined;
+      const total = typeof health.total === 'number' ? health.total : undefined;
+      const successCount = typeof health.successCount === 'number' ? health.successCount : undefined;
+      const failureCount = typeof health.failureCount === 'number' ? health.failureCount : undefined;
+      const unstableCount = typeof health.unstableCount === 'number' ? health.unstableCount : undefined;
+      const abortedCount = typeof health.abortedCount === 'number' ? health.abortedCount : undefined;
+      const runningCount = typeof health.runningCount === 'number' ? health.runningCount : undefined;
+      const successRate = typeof health.successRate === 'number' ? health.successRate : undefined;
+      const lastResult = health.lastResult || '';
+      const lastTs = typeof health.lastTimestamp === 'number'
+        ? new Date(health.lastTimestamp).toLocaleString()
+        : '';
+      const lastBuildLine = last
+        ? `#${last.number} ${last.result || ''} ${last.url || ''}`
+        : '暂无构建记录';
+      const lines = [];
+      lines.push(`流水线：${jobName || '-'}`);
+      lines.push('');
+      lines.push(`最近窗口：${windowSize || '-'} 次构建`);
+      lines.push(`总数：${total || 0}  成功：${successCount || 0}  失败：${failureCount || 0}`);
+      lines.push(`不稳定：${unstableCount || 0}  中断：${abortedCount || 0}  运行中：${runningCount || 0}`);
+      if (typeof successRate === 'number') {
+        lines.push(`成功率：${(successRate * 100).toFixed(1)}%`);
+      }
+      lines.push('');
+      lines.push(`最近结果：${lastResult || '-'}  时间：${lastTs || '-'}`);
+      lines.push(`最近一次构建：${lastBuildLine}`);
+      resultEl.textContent = lines.join('\n');
+    }
+
+    async function queryPipelineStatus() {
+      const jobInput = document.getElementById('pipelineStatusJobName');
+      const windowInput = document.getElementById('pipelineStatusWindow');
+      const resultEl = document.getElementById('pipelineStatusResult');
+      if (!jobInput || !resultEl) return;
+      const jobName = jobInput.value.trim();
+      if (!jobName) {
+        toast('请输入流水线全名');
+        return;
+      }
+      let windowSize;
+      if (windowInput && windowInput.value.trim()) {
+        const n = Number(windowInput.value.trim());
+        if (!Number.isFinite(n) || n <= 0) {
+          toast('统计窗口必须是正整数');
+          return;
+        }
+        windowSize = n;
+      }
+      resultEl.textContent = '正在查询流水线状态...';
+      const btn = document.getElementById('pipelineStatusBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const payload = { name: 'get_pipeline_status', arguments: { jobName } };
+        if (windowSize !== undefined) {
+          payload.arguments.windowSize = windowSize;
+        }
+        const res = await fetch('/mcp/call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = data && data.error ? data.error : '查询失败';
+          resultEl.textContent = msg;
+          toast(msg);
+          return;
+        }
+        const value = data.result !== undefined ? data.result : data;
+        renderPipelineStatusResult(value);
+      } catch (e) {
+        const msg = e && e.message ? e.message : '查询失败';
+        resultEl.textContent = msg;
+        toast('流水线状态查询失败: ' + msg);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // 审计日志逻辑
+    async function loadAuditLogs() {
+      const el = document.getElementById('auditLogList');
+      el.innerHTML = '<li class="loading">正在获取审计记录...</li>';
+      try {
+        const res = await fetch('/api/audit');
+        const logs = await res.json();
+        if (!logs.length) {
+          el.innerHTML = '<li class="list-item"><span class="muted">暂无审计记录</span></li>';
+          return;
+        }
+        el.innerHTML = logs.map(log => `
+          <li class="list-item">
+            <span class="icon">📜</span>
+            <span class="name">
+              <strong>${log.action}</strong>
+              <div style="font-size:11px;color:var(--muted);">${new Date(log.timestamp).toLocaleString()}</div>
+            </span>
+            <pre style="max-height:80px;flex:1;margin:0;font-size:10px;">${JSON.stringify(log.details, null, 2)}</pre>
+          </li>
+        `).join('');
+      } catch (e) {
+        el.innerHTML = '<li class="list-item text-danger">加载失败</li>';
+      }
+    }
+
+    // 配置逻辑
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config');
+        const data = await res.json();
+        document.getElementById('configUrl').value = data.baseUrl || '';
+        document.getElementById('configUser').value = data.username || '';
+        document.getElementById('configToken').value = ''; // 密码字段不回填
+        const n8nInput = document.getElementById('n8nWebhookUrl');
+        if (n8nInput) {
+          let value = data.n8nWebhookUrl || '';
+          try {
+            if (!value && window.localStorage) {
+              const saved = window.localStorage.getItem('jmcp:n8nWebhookUrl');
+              if (saved) value = saved;
+            }
+          } catch (e) {
+          }
+          n8nInput.value = value;
+        }
+        const n8nToggle = document.getElementById('n8nChatEnabled');
+        if (n8nToggle) {
+          let enabled = false;
+          try {
+            if (window.localStorage) {
+              enabled = window.localStorage.getItem('jmcp:n8nChatEnabled') === '1';
+            }
+          } catch (e) {
+          }
+          n8nToggle.checked = enabled;
+        }
+        document.getElementById('configStatus').innerHTML = `<span style="color:var(--success)">当前连接: ${data.baseUrl}</span>`;
+      } catch (e) {
+        toast('加载配置失败');
+      }
+    }
+
+    document.getElementById('saveConfigBtn').addEventListener('click', async () => {
+      const baseUrl = document.getElementById('configUrl').value.trim();
+      const username = document.getElementById('configUser').value.trim();
+      const apiToken = document.getElementById('configToken').value.trim();
+      const n8nInput = document.getElementById('n8nWebhookUrl');
+      const n8nWebhookUrl = n8nInput ? n8nInput.value.trim() : '';
+      
+      const btn = document.getElementById('saveConfigBtn');
+      const status = document.getElementById('configStatus');
+      
+      btn.disabled = true;
+      status.innerHTML = '正在保存并测试连接...';
+      
+      try {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem('jmcp:n8nWebhookUrl', n8nWebhookUrl);
+          }
+        } catch (e) {
+        }
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ baseUrl, username, apiToken, n8nWebhookUrl })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '保存失败');
+        
+        status.innerHTML = `<span style="color:var(--success)">${data.message}</span>`;
+        toast('配置已更新');
+        loadStats(); // 刷新概览数据
+      } catch (e) {
+        status.innerHTML = `<span style="color:var(--danger)">${e.message}</span>`;
+        toast('保存失败: ' + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const setCounts = (f, p, o) => {
+      // 兼容旧逻辑，如果有对应 ID 则更新
+      const fc = document.getElementById('foldersCount');
+      const pc = document.getElementById('pipelinesCount');
+      const oc = document.getElementById('othersCount');
+      if (fc) fc.textContent = f.length;
+      if (pc) pc.textContent = p.length;
+      if (oc) oc.textContent = o.length;
+    };
+    const renderList = (el, arr, type) => {
+      if (!arr.length) { el.innerHTML = '<li class="list-item"><span class="muted">无</span></li>'; return; }
+        el.innerHTML = arr.map(i => {
+        const badgeClass = type === 'pipeline' ? colorBadgeClass(i.color) : 'gray';
+        const icon = type === 'folder' ? '📁' : type === 'pipeline' ? '⛓️' : '⚙️';
+        const paramTag = i.isParameterized ? ' · 参数化' : '';
+        return `<li class="list-item">
+          <span class="icon">${icon}</span>
+          <span class="name">${i.displayName} (${i.fullName || i.name})</span>
+          <span class="badge ${badgeClass}">${i.type}${paramTag}${i.color ? ' · ' + i.color : ''}</span>
+          <button data-action="copy" data-fullname="${i.fullName || i.name}" class="secondary">复制</button>
+          ${type === 'folder' ? '<button data-action="enter" data-folder="'+(i.fullName || i.name)+'">进入</button>' : ''}
+        </li>`;
+      }).join('');
+    };
+    const updateBreadcrumb = (folder) => {
+      document.getElementById('breadcrumb').textContent = folder ? '当前目录：' + folder : '当前目录：/';
+    };
+    async function listJobs() {
+      const jobListEl = document.getElementById('jobList');
+      if (!jobListEl) return;
+      
+      const folder = window.__currentFolder || '';
+      jobListEl.innerHTML = '<li class="loading">正在获取 Jenkins 数据...</li>';
+      
+      try {
+        const url = folder ? `/api/jobs?folder=${encodeURIComponent(folder)}` : '/api/jobs';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('请求失败');
+        const data = await res.json();
+        const items = data.items || [];
+        
+        if (!items.length) {
+          jobListEl.innerHTML = '<li class="list-item"><span class="muted">当前目录无内容</span></li>';
+        } else {
+          jobListEl.innerHTML = items.map(i => {
+            const badgeClass = i.type === 'pipeline' ? colorBadgeClass(i.color) : 'gray';
+            const icon = i.type === 'folder' ? '📁' : i.type === 'pipeline' ? '⛓️' : '⚙️';
+            const paramTag = i.isParameterized ? ' · 参数化' : '';
+            return `<li class="list-item">
+              <span class="icon">${icon}</span>
+              <span class="name" style="cursor:pointer;" data-action="${i.type === 'folder' ? 'enter' : 'select'}" data-fullname="${i.fullName || i.name}">${i.displayName}</span>
+              <span class="badge ${badgeClass}">${i.type}${paramTag}</span>
+              <button data-action="copy" data-fullname="${i.fullName || i.name}" class="secondary">复制</button>
+            </li>`;
+          }).join('');
+        }
+        
+        updateBreadcrumb(folder);
+        document.getElementById('backBtn').style.display = folder ? 'inline-block' : 'none';
+      } catch (e) {
+        toast('列表获取失败');
+        jobListEl.innerHTML = '<li class="list-item text-danger">加载失败</li>';
+      }
+    }
+    
+    const renderParams = (params) => {
+      const el = document.getElementById('paramList');
+      if (!el) return;
+      if (!Array.isArray(params)) {
+        el.innerHTML = '<div class="text-danger">无法获取参数定义</div>';
+        return;
+      }
+      if (!params.length) {
+        el.textContent = '此作业未配置参数';
+        return;
+      }
+      el.innerHTML = params.map(p => {
+        const flag = p.required ? '必填' : '可选';
+        const type = p.type || '未知';
+        const defv = p.defaultValue === undefined ? '' : p.defaultValue;
+        const label = `${p.name}`;
+        const descParts = [];
+        descParts.push(flag);
+        descParts.push(type);
+        if (p.defaultValue !== undefined) descParts.push('默认: ' + JSON.stringify(p.defaultValue));
+        if (Array.isArray(p.choices) && p.choices.length) descParts.push('选项: ' + p.choices.join(' / '));
+        if (p.description) descParts.push(p.description);
+        const meta = descParts.join(' · ');
+        if (Array.isArray(p.choices) && p.choices.length) {
+          const options = p.choices.map(c => {
+            const selected = defv === c ? ' selected' : '';
+            return `<option value="${c}"${selected}>${c}</option>`;
+          }).join('');
+          return `<div class="param-row">
+            <div>
+              <div class="param-label">${label}<span class="param-tag">${flag}</span></div>
+              <div class="param-meta">${meta}</div>
+            </div>
+            <select id="param-${p.name}">${options}</select>
+          </div>`;
+        }
+        return `<div class="param-row">
+          <div>
+            <div class="param-label">${label}<span class="param-tag">${flag}</span></div>
+            <div class="param-meta">${meta}</div>
+          </div>
+          <input id="param-${p.name}" value="${defv !== undefined ? String(defv) : ''}">
+        </div>`;
+      }).join('');
+    };
+    const renderSearchBuilds = (el, builds) => {
+      if (!Array.isArray(builds) || !builds.length) {
+        el.innerHTML = '<div class="loading">无匹配的构建记录（可调整日期范围或清空日期后重试）。</div>';
+        return;
+      }
+      const fmtTime = (ts) => ts ? new Date(ts).toLocaleString() : '';
+      const fmtDur = (ms) => typeof ms === 'number' ? `${Math.round(ms/1000)}s` : '-';
+      el.innerHTML =
+        `<div class="build-list">` +
+        builds.map(b => {
+          const base = `#${b.number} ${b.result || (b.building ? 'BUILDING' : '-')}`;
+          const timeText = fmtTime(b.timestamp);
+          const dur = fmtDur(b.duration);
+          const who = b.triggeredBy ? ` · 触发人: ${b.triggeredBy}` : '';
+          const meta = `${base}${timeText ? ' · ' + timeText : ''} · 耗时: ${dur}${who}`;
+          return `<div class="build-row">
+            <div class="build-meta">${meta}</div>
+          </div>`;
+        }).join('') +
+        `</div>`;
+    };
+    
+    
+    const initAdvDateDefaults = () => {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const start = `${y}-${m}-01`;
+      const end = `${y}-${m}-${d}`;
+      const from = document.getElementById('advFrom');
+      const to = document.getElementById('advTo');
+      if (from && !from.value) from.value = start;
+      if (to && !to.value) to.value = end;
+    };
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/jenkins/stats');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+
+        const pipelinesEl = document.getElementById('statPipelines');
+        const todayEl = document.getElementById('statTodayBuilds');
+        const failingEl = document.getElementById('statFailingJobs');
+        const mcpToolsEl = document.getElementById('statMcpTools');
+        const nodesStatusEl = document.getElementById('statNodesStatus');
+        const failingTag = document.getElementById('statFailingTag');
+        const lastUpdatedEl = document.getElementById('statLastUpdated');
+
+        if (pipelinesEl) pipelinesEl.textContent = String(data.pipelines ?? 0);
+        if (todayEl) todayEl.textContent = String(data.todayBuilds ?? 0);
+        if (failingEl) {
+          failingEl.textContent = String(data.failingJobs ?? 0);
+          if (data.failingJobs > 0) {
+            failingTag.textContent = 'Issue';
+            failingTag.classList.add('warn');
+          } else {
+            failingTag.textContent = 'Healthy';
+            failingTag.classList.remove('warn');
+          }
+        }
+        if (mcpToolsEl) mcpToolsEl.textContent = String(data.mcpTools ?? 0);
+
+        // 加载节点健康状态
+        if (nodesStatusEl) {
+          try {
+            const nodesRes = await fetch('/api/nodes/status');
+            if (nodesRes.ok) {
+              const nodes = await nodesRes.json();
+              if (Array.isArray(nodes)) {
+                const online = nodes.filter(n => !n.offline && !n.temporarilyOffline).length;
+                const offline = nodes.filter(n => n.offline).length;
+                const tempOffline = nodes.filter(n => !n.offline && n.temporarilyOffline).length;
+                const total = nodes.length;
+
+                // 构建状态图标
+                let statusIcon = '';
+                if (offline > 0) {
+                  statusIcon = '<span style="color:#ef4444;">🔴</span>';
+                } else if (tempOffline > 0) {
+                  statusIcon = '<span style="color:#f59e0b;">🟡</span>';
+                } else {
+                  statusIcon = '<span style="color:#10b981;">🟢</span>';
+                }
+
+                nodesStatusEl.innerHTML = `${statusIcon} ${online}/${total}`;
+                nodesStatusEl.title = `在线: ${online}\n离线: ${offline}\n暂时离线: ${tempOffline}\n\n节点列表:\n${nodes.map(n => {
+                  const status = n.offline ? '❌ 离线' : (n.temporarilyOffline ? '⚠️ 暂时离线' : '✅ 在线');
+                  return `  - ${n.displayName || n.name}: ${status}`;
+                }).join('\n')}`;
+
+                // 如果有离线节点，给父卡片添加警告样式
+                const parentCard = nodesStatusEl.closest('.stats-card');
+                if (parentCard) {
+                  if (offline > 0) {
+                    parentCard.classList.add('stats-card-warning');
+                  } else {
+                    parentCard.classList.remove('stats-card-warning');
+                  }
+                }
+              } else {
+                nodesStatusEl.textContent = '-';
+              }
+            } else {
+              nodesStatusEl.textContent = '-';
+            }
+          } catch (nodesErr) {
+            console.error('Nodes status load failed', nodesErr);
+            nodesStatusEl.textContent = '-';
+          }
+        }
+        if (lastUpdatedEl) {
+          const ts = typeof data.generatedAt === 'number' ? data.generatedAt : Date.now();
+          const t = new Date(ts);
+          const hh = String(t.getHours()).padStart(2, '0');
+          const mm = String(t.getMinutes()).padStart(2, '0');
+          const ss = String(t.getSeconds()).padStart(2, '0');
+          lastUpdatedEl.textContent = `统计生成时间 ${hh}:${mm}:${ss}`;
+        }
+        
+        if (data && typeof data.jenkinsUrl === 'string') {
+          window.__jenkinsUrl = data.jenkinsUrl;
+        }
+      } catch (e) {
+        console.error('Stats load failed', e);
+      }
+    }
+
+    async function loadHealthStatus() {
+      try {
+        const res = await fetch('/api/health');
+        if (!res.ok) return;
+        const data = await res.json();
+        const pill = document.getElementById('statusJenkins');
+        const urlEl = document.getElementById('statusJenkinsUrl');
+        if (!pill) return;
+        const ok = !!data.ok && data.jenkins && data.jenkins.ok;
+        pill.textContent = ok ? '运行正常' : '异常';
+        pill.classList.toggle('bad', !ok);
+        const url = data.jenkins && typeof data.jenkins.url === 'string' ? data.jenkins.url : window.__jenkinsUrl;
+        if (urlEl && url) {
+          urlEl.textContent = url;
+        }
+      } catch {
+      }
+    }
+
+    async function loadMetricsOverview() {
+      try {
+        const res = await fetch('/api/metrics');
+        if (!res.ok) return;
+        const data = await res.json();
+        const reqEl = document.getElementById('statusMcpReq');
+        const errEl = document.getElementById('statusMcpErr');
+        if (reqEl) reqEl.textContent = String(data.totalRequests ?? 0);
+        if (errEl) errEl.textContent = String(data.totalErrors ?? 0);
+      } catch {
+      }
+    }
+
+    async function retryLastFailedBuildForView() {
+      const jobName = document.getElementById('buildViewJobName').value.trim();
+      const infoEl = document.getElementById('buildViewRetryInfo');
+      if (!jobName) {
+        toast('请先输入任务全名');
+        return;
+      }
+      if (infoEl) infoEl.textContent = '正在查找并重试最近失败构建...';
+      try {
+        const res = await fetch('/mcp/call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'retry_last_failed_build', arguments: { jobName } })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = data && data.error ? data.error : '重试失败';
+          if (infoEl) infoEl.textContent = msg;
+          toast(msg);
+          return;
+        }
+        const result = data && data.result ? data.result : {};
+        const origin = result.originalBuildNumber ? `原始失败构建 #${result.originalBuildNumber}` : '';
+        const retryBuildNumber = result.retry && typeof result.retry.buildNumber !== 'undefined'
+          ? Number(result.retry.buildNumber)
+          : NaN;
+        const retryQueueId = result.retry && typeof result.retry.queueId !== 'undefined'
+          ? Number(result.retry.queueId)
+          : NaN;
+        const msgParts = [];
+        if (origin) msgParts.push(origin);
+        if (Number.isFinite(retryBuildNumber) && retryBuildNumber > 0) {
+          msgParts.push(`已触发重试构建 #${retryBuildNumber}`);
+        } else if (Number.isFinite(retryQueueId) && retryQueueId > 0) {
+          msgParts.push(`已入队列 (queueId=${retryQueueId})`);
+        }
+        if (!msgParts.length && result.message) msgParts.push(result.message);
+        const finalText = msgParts.join(' · ') || '已完成调用';
+        if (infoEl) infoEl.textContent = finalText;
+        if (Number.isFinite(retryBuildNumber) && retryBuildNumber > 0) {
+          startBuildViewLogStream(jobName, retryBuildNumber);
+        } else if (Number.isFinite(retryQueueId) && retryQueueId > 0) {
+          if (infoEl) infoEl.textContent = finalText + ' · 等待构建开始...';
+          const finalNumber = await waitBuildNumberFromQueue(retryQueueId, 120000);
+          if (Number.isFinite(finalNumber) && finalNumber > 0) {
+            if (infoEl) infoEl.textContent = finalText + ` · 构建已开始: #${finalNumber}`;
+            startBuildViewLogStream(jobName, finalNumber);
+          } else {
+            toast('队列等待超时，可稍后在构建视图手动查看日志');
+          }
+        }
+      } catch (e) {
+        if (infoEl) infoEl.textContent = '重试失败';
+        toast('重试失败: ' + (e && e.message ? e.message : '未知错误'));
+      }
+    }
+    initAdvDateDefaults();
+    // 列表交互：进入目录、选择流水线
+    document.getElementById('jobList').addEventListener('click', async (e) => {
+      const target = e.target;
+      const action = target.getAttribute('data-action') || target.parentElement.getAttribute('data-action');
+      const fullName = target.getAttribute('data-fullname') || target.parentElement.getAttribute('data-fullname');
+      
+      if (action === 'copy') {
+        navigator.clipboard.writeText(fullName);
+        toast('已复制作业名: ' + fullName);
+      } else if (action === 'enter') {
+        window.__currentFolder = fullName;
+        listJobs();
+      } else if (action === 'select') {
+        window.__selectedJob = fullName;
+        const hint = document.getElementById('noParamHint');
+        const container = document.getElementById('paramContainer');
+        const label = document.getElementById('selectedJobLabel');
+        if (label) label.textContent = fullName;
+        if (hint) hint.style.display = 'none';
+        if (container) container.style.display = 'block';
+        fetchParams(fullName);
+      }
+    });
+
+    document.getElementById('refreshListBtn').addEventListener('click', listJobs);
+    document.getElementById('backBtn').addEventListener('click', () => {
+      if (!window.__currentFolder) return;
+      const parts = window.__currentFolder.split('/').filter(Boolean);
+      parts.pop();
+      window.__currentFolder = parts.join('/');
+      listJobs();
+    });
+
+    async function fetchParams(jobName) {
+      const el = document.getElementById('paramList');
+      if (!el) {
+        toast('参数区域缺失，无法展示参数');
+        return;
+      }
+      el.innerHTML = '<div class="loading">正在加载参数定义...</div>';
+      try {
+        window.__selectedJob = jobName;
+        const hint = document.getElementById('noParamHint');
+        const container = document.getElementById('paramContainer');
+        const label = document.getElementById('selectedJobLabel');
+        if (label) label.textContent = jobName;
+        if (hint) hint.style.display = 'none';
+        if (container) container.style.display = 'block';
+
+        const res = await fetch(`/api/job/params?jobName=${encodeURIComponent(jobName)}`);
+        if (!res.ok) {
+          const msg = '获取参数定义失败: ' + (res.status || '');
+          el.innerHTML = `<div class="text-danger">${msg}</div>`;
+          toast(msg);
+          window.__lastParams = [];
+          return;
+        }
+        const data = await res.json();
+        renderParams(data);
+        window.__lastParams = Array.isArray(data) ? data : [];
+      } catch (e) {
+        const msg = '获取参数失败: ' + (e && e.message ? e.message : '未知错误');
+        el.innerHTML = `<div class="text-danger">${msg}</div>`;
+        toast(msg);
+        window.__lastParams = [];
+      }
+    }
+
+
+    function goTrigger(jobName) {
+      window.__selectedJob = jobName;
+      switchView('viewOverview');
+      const hint = document.getElementById('noParamHint');
+      const container = document.getElementById('paramContainer');
+      const label = document.getElementById('selectedJobLabel');
+      if (label) label.textContent = jobName;
+      if (hint) hint.style.display = 'none';
+      if (container) container.style.display = 'block';
+      syncHistorySearchJobName(jobName);
+      fetchParams(jobName);
+    }
+
+    async function triggerBuild() {
+      const jobName = window.__selectedJob;
+      if (!jobName) { toast('请先选择一个流水线'); return; }
+      
+      const btn = document.getElementById('buildBtn');
+      btn.disabled = true;
+      btn.textContent = '正在触发...';
+      
+      const parameters = {};
+      const params = window.__lastParams || [];
+      params.forEach(p => {
+        const input = document.getElementById('param-' + p.name);
+        if (input) parameters[p.name] = input.value;
+      });
+
+      try {
+        const res = await fetch('/api/build', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jobName, parameters })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '触发失败');
+        const result = data && typeof data === 'object' ? data : {};
+        const directNumber = (result.buildNumber && Number(result.buildNumber) > 0) ? Number(result.buildNumber) : null;
+        const queueId = (result.queueId && Number(result.queueId) > 0) ? Number(result.queueId) : null;
+        if (directNumber) {
+          toast('构建已触发: #' + directNumber);
+          startLogStream(jobName, directNumber);
+        } else if (queueId) {
+          toast('已入队，正在等待开始...');
+          const finalNumber = await waitBuildNumberFromQueue(queueId, 120000); // 最长等待 120s
+          if (finalNumber) {
+            toast('构建已开始: #' + finalNumber);
+            startLogStream(jobName, finalNumber);
+          } else {
+            toast('队列等待超时，稍后在“构建历史与日志”查看');
+          }
+        } else {
+          toast('已提交到 Jenkins 队列');
+        }
+        syncHistorySearchJobName(jobName);
+      } catch (e) {
+        toast('触发失败: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '立即触发构建';
+      }
+    }
+
+
+    function syncHistorySearchJobName(jobName) {
+      if (!jobName) return;
+      const searchInput = document.getElementById('searchBuildInput');
+      if (searchInput && typeof searchInput.value === 'string') {
+        searchInput.value = jobName;
+      }
+      const buildViewInput = document.getElementById('buildViewJobName');
+      if (buildViewInput && typeof buildViewInput.value === 'string') {
+        buildViewInput.value = jobName;
+      }
+    }
+    function copyJobNameToClipboard(jobName) {
+      if (!jobName) return;
+      navigator.clipboard.writeText(jobName);
+      toast('已复制作业名: ' + jobName);
+      syncHistorySearchJobName(jobName);
+    }
+
+    async function waitBuildNumberFromQueue(queueId, timeoutMs = 60000) {
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        try {
+          const res = await fetch(`/api/queue-item?queueId=${queueId}`);
+          if (res.ok) {
+            const item = await res.json();
+            const num = item?.executable?.number;
+            if (Number.isFinite(num) && num > 0) return Number(num);
+          }
+        } catch {}
+        await new Promise(r => setTimeout(r, 2000));
+      }
+      return null;
+    }
+
+    let logEs = null;
+    let logModalBaseTitle = '';
+    function startLogStream(jobName, buildNumber) {
+      if (logEs) logEs.close();
+      
+      const stopBtn = document.getElementById('stopLogBtn');
+      if (stopBtn) stopBtn.style.display = 'inline-block';
+      
+      const currentEs = new EventSource(appendAuthToken(`/mcp/log-stream?jobName=${encodeURIComponent(jobName)}&buildNumber=${buildNumber}`));
+      logEs = currentEs;
+      
+      currentEs.addEventListener('log', (e) => {
+        if (logEs !== currentEs) return;
+        const data = JSON.parse(e.data);
+        // 同步到弹窗
+        const modalContent = document.getElementById('logModalContent');
+        if (modalContent) {
+          if (data.start === 0) modalContent.textContent = '';
+          modalContent.textContent += cleanLogText(data.text);
+          modalContent.scrollTop = modalContent.scrollHeight;
+        }
+      });
+      
+      currentEs.addEventListener('end', () => {
+        if (logEs !== currentEs) return;
+        logEs.close();
+        logEs = null;
+        stopBtn.style.display = 'none';
+        loadStats();
+        const modalTitle = document.getElementById('logModalTitle');
+        const modalStopBtn = document.getElementById('logModalStopBtn');
+        if (modalStopBtn) modalStopBtn.style.display = 'none';
+        if (modalTitle) {
+          const base = logModalBaseTitle || modalTitle.textContent.split(' (')[0];
+          modalTitle.textContent = base + ' (已完成)';
+        }
+        loadAuditLogs();
+      });
+      
+      currentEs.addEventListener('error', (e) => {
+        if (logEs !== currentEs) return;
+        logEs.close();
+        logEs = null;
+        stopBtn.style.display = 'none';
+        // 仅当确实是异常中断时提示，如果已被手动关闭则不提示（虽有 guarding check，但双重保险）
+        toast('日志流中断');
+        ensureAuthAndBootstrap();
+        // 弹窗显示错误
+        const modalContent = document.getElementById('logModalContent');
+        if (modalContent) modalContent.textContent += '\n[日志流中断]';
+      });
+    }
+
+    document.getElementById('stopLogBtn').addEventListener('click', () => {
+      if (logEs) {
+        logEs.close();
+        logEs = null;
+        document.getElementById('stopLogBtn').style.display = 'none';
+      }
+    });
+    // 弹窗控制
+    function openLogModal(jobName, buildNumber) {
+      const modal = document.getElementById('logModal');
+      const title = document.getElementById('logModalTitle');
+      const content = document.getElementById('logModalContent');
+      const stopBtn = document.getElementById('logModalStopBtn');
+      if (!modal || !title || !content) return;
+      logModalBaseTitle = `实时日志: ${jobName} #${buildNumber}`;
+      title.textContent = logModalBaseTitle;
+      content.textContent = '连接中...';
+      modal.style.display = 'block';
+      if (stopBtn) stopBtn.style.display = 'inline-block';
+    }
+    document.getElementById('logModalCloseBtn').addEventListener('click', () => {
+      if (logEs) {
+        logEs.close();
+        logEs = null;
+      }
+      const modal = document.getElementById('logModal');
+      const innerStop = document.getElementById('logModalStopBtn');
+      const outerStop = document.getElementById('stopLogBtn');
+      if (innerStop) innerStop.style.display = 'none';
+      if (outerStop) outerStop.style.display = 'none';
+      if (modal) modal.style.display = 'none';
+    });
+    document.getElementById('logModalStopBtn').addEventListener('click', () => {
+      const innerStop = document.getElementById('logModalStopBtn');
+      const outerStop = document.getElementById('stopLogBtn');
+      if (logEs) {
+        logEs.close();
+        logEs = null;
+      }
+      if (innerStop) innerStop.style.display = 'none';
+      if (outerStop) outerStop.style.display = 'none';
+      const modal = document.getElementById('logModal');
+      const title = document.getElementById('logModalTitle');
+      if (modal && title) {
+        const base = logModalBaseTitle || title.textContent.split(' (')[0];
+        title.textContent = base + ' (已停止)';
+      }
+    });
+
+    const cleanLogText = (text) => {
+      if (!text || typeof text !== 'string') return '';
+      let t = text.replace(/\x1b\[[0-9;]*m/g, '');
+      t = t.replace(/\r/g, '');
+      t = t
+        .split('\n')
+        .filter(line => !/^\s*ha:\/\//.test(line))
+        .map(line => line.replace(/ha:\/{2,}[A-Za-z0-9+/=]+/g, ''))
+        .join('\n');
+      return t;
+    };
+
+    let logModalDragging = false;
+    let logModalOffsetX = 0;
+    let logModalOffsetY = 0;
+    document.getElementById('logModalHeader').addEventListener('mousedown', (e) => {
+      const modal = document.getElementById('logModal');
+      if (!modal) return;
+      logModalDragging = true;
+      const rect = modal.getBoundingClientRect();
+      logModalOffsetX = e.clientX - rect.left;
+      logModalOffsetY = e.clientY - rect.top;
+      modal.style.transition = 'none';
+      modal.style.transform = 'none';
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!logModalDragging) return;
+      const modal = document.getElementById('logModal');
+      if (!modal) return;
+      const x = e.clientX - logModalOffsetX;
+      const y = e.clientY - logModalOffsetY;
+      modal.style.left = x + 'px';
+      modal.style.top = y + 'px';
+    });
+    document.addEventListener('mouseup', () => {
+      logModalDragging = false;
+    });
+    document.getElementById('buildBtn').addEventListener('click', triggerBuild);
+    const globalSearchInput = document.getElementById('globalSearch');
+    if (globalSearchInput) {
+      globalSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const v = globalSearchInput.value.trim();
+          if (!v) return;
+          
+          // 如果是概览页，则搜索
+          if (document.getElementById('viewOverview').style.display !== 'none') {
+            // 简单处理：如果是搜索，则切换到搜索逻辑
+            searchBuildsAdvanced(v);
+            toast('正在搜索构建记录: ' + v);
+          }
+        }
+      });
+    }
+
+    async function searchBuildsAdvanced(jobNameOverride) {
+      const jobName = jobNameOverride || document.getElementById('searchBuildInput').value.trim();
+      if (!jobName) { toast('请先填写作业名称'); return; }
+      
+      const el = document.getElementById('buildResults');
+      el.innerHTML = '<div class="loading">搜索中...</div>';
+      try {
+        const res = await fetch(`/api/job/searchBuilds?jobName=${encodeURIComponent(jobName)}&limit=20`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        renderSearchBuilds(el, data);
+        // 额外加载健康度摘要
+        loadHealthSummary(jobName);
+      } catch {
+        el.innerHTML = '<div class="text-danger">搜索失败</div>';
+      }
+    }
+
+    document.getElementById('searchBuildBtn').addEventListener('click', () => searchBuildsAdvanced());
+
+    async function loadHealthSummary(jobName) {
+      const el = document.getElementById('healthSummary');
+      if (!el) return;
+      el.textContent = '健康度统计加载中...';
+      try {
+        const res = await fetch(`/api/job/health?jobName=${encodeURIComponent(jobName)}&window=20`);
+        const sum = await res.json();
+        if (!res.ok) throw new Error(sum.error || 'error');
+        const rate = typeof sum.successRate === 'number' ? Math.round(sum.successRate * 100) + '%' : '-';
+        el.innerHTML = `
+          <div style="margin-top:8px;">
+            <div>总数: ${sum.total} · 成功: ${sum.successCount} · 失败: ${sum.failureCount} · 不稳定: ${sum.unstableCount} · 运行中: ${sum.runningCount}</div>
+            <div>成功率: ${rate} · 平均耗时: ${sum.averageDurationMs ? Math.round(sum.averageDurationMs/1000)+'s' : '-'}</div>
+            <div>最近一次: ${sum.lastResult || '-'} · ${sum.lastTimestamp ? new Date(sum.lastTimestamp).toLocaleString() : ''}</div>
+          </div>
+        `;
+      } catch {
+        el.textContent = '健康度统计加载失败';
+      }
+    }
+    // 构建与日志视图逻辑
+    async function loadBuildViewHistory() {
+      const jobName = document.getElementById('buildViewJobName').value.trim();
+      if (!jobName) { toast('请先输入任务全名'); return; }
+      
+      const el = document.getElementById('buildViewResults');
+      el.innerHTML = '<div class="loading">加载记录中...</div>';
+      try {
+        const res = await fetch(`/api/job/builds?jobName=${encodeURIComponent(jobName)}&limit=20`);
+        const builds = await res.json();
+        
+        if (!builds.length) {
+          el.innerHTML = '<div class="muted">无构建记录</div>';
+          return;
+        }
+
+        el.innerHTML = builds.map(b => `
+          <div class="build-row" style="cursor:pointer;" onclick="startBuildViewLogStream('${jobName}', ${b.number})">
+            <div class="build-meta">
+              <strong>#${b.number}</strong>
+              <span class="badge ${colorBadgeClass(b.color || (b.result === 'SUCCESS' ? 'blue' : 'red'))}">${b.result || 'BUILDING'}</span>
+              <div style="font-size:10px;color:var(--muted);">${new Date(b.timestamp).toLocaleString()}</div>
+            </div>
+            <button class="secondary">查看日志</button>
+          </div>
+        `).join('');
+      } catch (e) {
+        el.innerHTML = '<div class="text-danger">加载失败</div>';
+      }
+    }
+
+    let buildViewLogEs = null;
+    function startBuildViewLogStream(jobName, buildNumber) {
+      if (buildViewLogEs) buildViewLogEs.close();
+      
+      const logContent = document.getElementById('buildViewLogContent');
+      const stopBtn = document.getElementById('buildViewStopLogBtn');
+      const titleEl = document.getElementById('buildViewLogTitle');
+      
+      if (titleEl) {
+        titleEl.textContent = `日志详情: ${jobName} #${buildNumber}`;
+      }
+      logContent.textContent = `[#${buildNumber}] 正在连接日志流...\n`;
+      stopBtn.style.display = 'inline-block';
+      if (logContent && typeof logContent.scrollIntoView === 'function') {
+        logContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      
+      buildViewLogEs = new EventSource(appendAuthToken(`/mcp/log-stream?jobName=${encodeURIComponent(jobName)}&buildNumber=${buildNumber}`));
+      
+      buildViewLogEs.addEventListener('log', (e) => {
+        const data = JSON.parse(e.data);
+        if (data.start === 0) logContent.textContent = '';
+        logContent.textContent += cleanLogText(data.text);
+        logContent.scrollTop = logContent.scrollHeight;
+      });
+      
+      buildViewLogEs.addEventListener('end', () => {
+        buildViewLogEs.close();
+        buildViewLogEs = null;
+        stopBtn.style.display = 'none';
+        logContent.textContent += '\n[日志流已结束]';
+      });
+      
+      buildViewLogEs.addEventListener('error', () => {
+        buildViewLogEs.close();
+        buildViewLogEs = null;
+        stopBtn.style.display = 'none';
+        toast('日志流连接异常');
+        ensureAuthAndBootstrap();
+      });
+    }
+
+    document.getElementById('buildViewSearchBtn').addEventListener('click', loadBuildViewHistory);
+    document.getElementById('buildViewRetryFailedBtn').addEventListener('click', retryLastFailedBuildForView);
+    document.getElementById('buildViewStopLogBtn').addEventListener('click', () => {
+      if (buildViewLogEs) {
+        buildViewLogEs.close();
+        buildViewLogEs = null;
+        document.getElementById('buildViewStopLogBtn').style.display = 'none';
+        const titleEl = document.getElementById('buildViewLogTitle');
+        if (titleEl && titleEl.textContent && !titleEl.textContent.includes('已停止')) {
+          titleEl.textContent = titleEl.textContent + ' (已停止)';
+        }
+        toast('已停止监听');
+      }
+    });
+
+    const refreshNodesBtn = document.getElementById('refreshNodesBtn');
+    if (refreshNodesBtn) {
+      refreshNodesBtn.addEventListener('click', loadNodesStatus);
+    }
+    const createToolBtn = document.getElementById('createToolBtn');
+    if (createToolBtn) {
+      createToolBtn.addEventListener('click', () => {
+        const url = window.__jenkinsUrl;
+        if (!url || typeof url !== 'string') {
+          toast('未配置 Jenkins URL');
+          return;
+        }
+        const normalized = url.replace(/\/+$/, '');
+        const target = normalized + '/view/all/newJob';
+        window.open(target, '_blank', 'noopener');
+      });
+    }
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (target && target.getAttribute && target.getAttribute('data-action') === 'copy') {
+        const name = target.getAttribute('data-fullname');
+        if (name) {
+          copyJobNameToClipboard(name);
+        }
+      }
+    });
+  </script>
+  <style>
+  </style>
+</body>
+</html>
